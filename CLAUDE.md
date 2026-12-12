@@ -7,7 +7,7 @@
 
 - **답변은 한국어로, 짧게, 결과 위주.** 토큰을 아끼고 싶어 한다. 확인 단계를 길게 늘이지 않는다.
 - **출시는 "출시해"라고 할 때만.** 평소에는 커밋 메시지 앞에 `[skip ci]`를 붙여 푸시(임시저장)하고, 로컬에서 빌드한 **테스트 APK 파일을 대화로 보낸다.**
-- 테스트 APK는 **매번 버전 번호를 올려서** 빌드한다 (덮어쓰기 설치용). 마지막으로 보낸 것: `VERSION_CODE=137`, `1.9.2-test`.
+- 테스트 APK는 **매번 버전 번호를 올려서** 빌드한다 (덮어쓰기 설치용). 마지막으로 보낸 것: `VERSION_CODE=138`, `1.9.3-test`.
   `cd android && VERSION_CODE=<n> VERSION_NAME=<x.y.z-test> ./gradlew --no-daemon -q assembleRelease compileDebugUnitTestKotlin`
 - 화면 캡처를 보내며 짧게 말한다("잘린다", "안 된다"). 캡처를 보고 원인을 추정해 바로 고친다.
 - 안 되는 게 있으면 "GitHub 뒤져서 방법 찾아"라고 한다 → `gh api -X GET search/code -f q='…'`로 공개 코드에서 선택자·방식을 확인한다.

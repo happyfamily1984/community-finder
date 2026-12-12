@@ -66,6 +66,7 @@ fun SettingsScreen(feed: Feed?, onBack: (() -> Unit)? = null, onSetup: (() -> Un
     var hitDraft by remember { mutableStateOf("") }
     var backupDraft by remember { mutableStateOf("") }
     var backupMsg by remember { mutableStateOf<String?>(null) }
+    var openDirect by remember { mutableStateOf(prefs.openDirect) }
     var hitView by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var groqKey by remember { mutableStateOf(prefs.groqKey) }
     var groqStatus by remember { mutableStateOf<String?>(null) }
@@ -206,6 +207,22 @@ fun SettingsScreen(feed: Feed?, onBack: (() -> Unit)? = null, onSetup: (() -> Un
                         Spacer(Modifier.width(12.dp))
                         PurpleSwitch(fmLocal) { fmLocal = it; prefs.fmkoreaLocal = it }
                     }
+                }
+
+                // 글 여는 방식
+                SettingsCard {
+                    AccentTitle("글을 누르면")
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        IntervalPillWide("캡처 이미지로 보기", !openDirect) { openDirect = false; prefs.openDirect = false }
+                        IntervalPillWide("사이트로 바로 열기", openDirect) { openDirect = true; prefs.openDirect = true }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        if (openDirect) "글을 누르면 원본 사이트가 브라우저로 열려요. 스레드용 내보내기는 글을 길게 누르면 돼요."
+                        else "글을 누르면 앱 안에서 캡처한 이미지로 보여줘요. 아래 버튼으로 원본 사이트로 이동할 수 있어요.",
+                        fontSize = 13.sp, lineHeight = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 // 스레드 계정 전환
@@ -420,7 +437,7 @@ fun SettingsScreen(feed: Feed?, onBack: (() -> Unit)? = null, onSetup: (() -> Un
                         if (prefs.importBackup(backupDraft)) {
                             geminiKey = prefs.geminiKey; groqKey = prefs.groqKey; redditId = prefs.redditClientId; hits = prefs.hitExamples
                             threadsAccount = prefs.threadsAccount; minScore = prefs.minScore.toFloat(); keywords = prefs.keywordsText
-                            muted = prefs.mutedSources; interval = prefs.intervalMin; fmLocal = prefs.fmkoreaLocal
+                            muted = prefs.mutedSources; interval = prefs.intervalMin; fmLocal = prefs.fmkoreaLocal; openDirect = prefs.openDirect
                             backupDraft = ""; backupMsg = "복원했어요. 알림은 위에서 다시 켜주세요."
                         } else backupMsg = "백업 글자를 읽지 못했어요. 처음부터 끝까지 전부 붙여넣었는지 확인해 주세요."
                     }) { Text("복원", fontWeight = FontWeight.Bold) }
@@ -501,6 +518,22 @@ private fun PurpleCheck(checked: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         if (checked) Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun RowScope.IntervalPillWide(label: String, selected: Boolean, onClick: () -> Unit) {
+    val primary = MaterialTheme.colorScheme.primary
+    Surface(
+        onClick = onClick, shape = CircleShape, color = Color.Transparent,
+        modifier = Modifier.weight(1f).height(46.dp).then(
+            if (selected) Modifier.background(Brush.horizontalGradient(listOf(Color(0xFF7B61FF), primary)), CircleShape)
+            else Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+        ),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(label, fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface)
+        }
     }
 }
 

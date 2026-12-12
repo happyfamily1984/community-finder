@@ -90,6 +90,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("useHitStyle", true)
         set(v) = sp.edit().putBoolean("useHitStyle", v).apply()
 
+    /** 글을 누르면 원본 사이트로 바로 열지 (false면 앱 안에서 캡처 이미지로 보기) */
+    var openDirect: Boolean
+        get() = sp.getBoolean("openDirect", false)
+        set(v) = sp.edit().putBoolean("openDirect", v).apply()
+
     var onboardingDone: Boolean
         get() = sp.getBoolean("onboardingDone", false)
         set(v) = sp.edit().putBoolean("onboardingDone", v).apply()
@@ -113,7 +118,7 @@ class Prefs(ctx: Context) {
         .put("threadsAccount", threadsAccount)
         .put("notify", notifyEnabled).put("minScore", minScore).put("keywords", keywordsText)
         .put("muted", org.json.JSONArray(mutedSources.toList())).put("interval", intervalMin)
-        .put("fmkoreaLocal", fmkoreaLocal).put("redditLocal", redditLocal)
+        .put("fmkoreaLocal", fmkoreaLocal).put("redditLocal", redditLocal).put("openDirect", openDirect)
         .toString()
 
     /** 백업 글자를 읽어 설정을 되돌림. 반환: 성공 여부 */
@@ -133,6 +138,7 @@ class Prefs(ctx: Context) {
         if (o.has("interval")) intervalMin = o.getInt("interval")
         if (o.has("fmkoreaLocal")) fmkoreaLocal = o.getBoolean("fmkoreaLocal")
         if (o.has("redditLocal")) redditLocal = o.getBoolean("redditLocal")
+        if (o.has("openDirect")) openDirect = o.getBoolean("openDirect")
         // 알림은 새 휴대폰에서 권한을 다시 받아야 하므로 켜짐 여부는 옮기지 않음
         true
     }.getOrDefault(false)

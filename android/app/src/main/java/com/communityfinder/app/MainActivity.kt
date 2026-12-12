@@ -180,7 +180,11 @@ fun App() {
     val toExport: (Post) -> Unit = { p -> exportPost = p }
     // 글 누르면 앱 안에서 모바일 화면 스캔 이미지로 보기
     var preview by remember { mutableStateOf<Post?>(null) }
-    val open: (Post) -> Unit = { PostStore.recent(ctx).add(it); storeVersion++; preview = it }
+    // 글을 누르면: 설정에 따라 원본 사이트로 바로 열거나, 앱 안에서 캡처 이미지로 보기
+    val open: (Post) -> Unit = {
+        if (Prefs(ctx).openDirect) { openPost(ctx, it); storeVersion++ }
+        else { PostStore.recent(ctx).add(it); storeVersion++; preview = it }
+    }
 
     // 알림을 눌러 들어온 글 → 앱 안 미리보기로 열기
     val fromNotification = MainActivity.pendingPost.value
